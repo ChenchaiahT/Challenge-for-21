@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>21 Days Challenge for Men</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;min-height:100vh;background:linear-gradient(135deg,#0f172a,#172554,#1e1b4b);color:#fff;padding:25px 15px}
+.container{width:100%;max-width:650px;margin:auto}.header{text-align:center;margin-bottom:25px}
+.badge{display:inline-block;background:rgba(59,130,246,.15);border:1px solid rgba(96,165,250,.4);color:#93c5fd;padding:7px 15px;border-radius:30px;font-size:13px;margin-bottom:12px}
+h1{font-size:36px;margin-bottom:8px}.header p{color:#94a3b8}
+.progress-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:18px;margin-bottom:20px;backdrop-filter:blur(10px)}
+.progress-top{display:flex;justify-content:space-between;margin-bottom:12px}.progress-top span:last-child{color:#60a5fa;font-weight:bold}
+.progress-bar{width:100%;height:10px;background:#1e293b;border-radius:20px;overflow:hidden}.progress-fill{width:0;height:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee);border-radius:20px;transition:.5s}
+.add-box{display:flex;gap:10px;margin-bottom:20px}.add-box input{flex:1;padding:15px;border:1px solid #334155;background:#0f172a;color:white;border-radius:12px;outline:none;font-size:15px}.add-box input:focus{border-color:#3b82f6}
+.add-box button{padding:0 20px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}.add-box button:hover{background:#3b82f6}
+.task-list{display:flex;flex-direction:column;gap:12px}.task{position:relative;display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:15px;transition:.3s}.task:hover{transform:translateY(-2px);border-color:rgba(96,165,250,.4)}
+.number{min-width:32px;height:32px;display:flex;justify-content:center;align-items:center;background:#2563eb;border-radius:50%;font-weight:bold;font-size:13px}.task-info{flex:1}.task-name{font-size:16px;font-weight:600}.task-status{font-size:12px;color:#94a3b8;margin-top:4px}
+.actions{display:flex;gap:6px}.actions button{width:34px;height:34px;border:0;border-radius:9px;cursor:pointer;font-size:16px}.correct{background:#16a34a;color:white}.wrong{background:#dc2626;color:white}.delete{background:#334155;color:white}
+.task.completed{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}.task.completed .task-name{text-decoration:line-through;color:#86efac}.task.completed .number{background:#16a34a}
+.footer{margin-top:20px;display:flex;justify-content:space-between;color:#94a3b8;font-size:14px}.empty{text-align:center;padding:30px;color:#64748b}
+.motivation{position:fixed;top:25px;left:50%;transform:translate(-50%,-150px);background:#fff;color:#111827;padding:14px 22px;border-radius:15px;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:1000;transition:.5s;white-space:nowrap}.motivation.show{transform:translate(-50%,0)}
+.confetti{position:fixed;width:9px;height:15px;top:-20px;z-index:999;animation:fall 2.5s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@media(max-width:550px){h1{font-size:28px}.task{padding:12px}.actions button{width:30px;height:30px}.add-box button{padding:0 15px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><div class="badge">🔥 21 DAY SELF-IMPROVEMENT CHALLENGE</div><h1>21 Days Challenge for Men</h1><p>Build discipline. Build confidence. Build yourself.</p></div>
+<div class="progress-card"><div class="progress-top"><span>Today's Progress</span><span id="percentage">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+<div class="add-box"><input type="text" id="taskInput" placeholder="Add today's challenge..."><button onclick="addTask()">＋ Add</button></div>
+<div class="task-list" id="taskList"></div>
+<div class="footer"><span id="remaining">0 tasks remaining</span><span id="completed">0 completed</span></div>
+</div>
+<div class="motivation" id="motivation"></div>
+<script>
+let tasks=JSON.parse(localStorage.getItem("21DayTasks"))||[
+{id:1,name:"Wake up early",completed:false},
+{id:2,name:"Drink enough water",completed:false},
+{id:3,name:"Workout / Exercise",completed:false},
+{id:4,name:"Read for 20 minutes",completed:false},
+{id:5,name:"Learn something new",completed:false}
+];
+const input=document.getElementById("taskInput");
+function saveTasks(){localStorage.setItem("21DayTasks",JSON.stringify(tasks))}
+function renderTasks(){
+const list=document.getElementById("taskList");list.innerHTML="";
+if(!tasks.length){list.innerHTML='<div class="empty">📝 No tasks yet. Add your first challenge!</div>';updateProgress();return}
+tasks.forEach((task,index)=>{
+const item=document.createElement("div");item.className="task"+(task.completed?" completed":"");
+item.innerHTML=`<div class="number">${index+1}</div><div class="task-info"><div class="task-name">${escapeHTML(task.name)}</div><div class="task-status">${task.completed?"✓ Challenge completed":"• Challenge pending"}</div></div><div class="actions"><button class="correct" title="Complete" onclick="completeTask(${task.id})">✓</button><button class="wrong" title="Incomplete" onclick="incompleteTask(${task.id})">✕</button><button class="delete" title="Delete" onclick="deleteTask(${task.id})">🗑</button></div>`;
+list.appendChild(item)});updateProgress()}
+function addTask(){const text=input.value.trim();if(!text){showMotivation("⚠️ Write a task first!");return}tasks.push({id:Date.now(),name:text,completed:false});input.value="";saveTasks();renderTasks();showMotivation("🚀 New challenge added! Let's go!")}
+function completeTask(id){const task=tasks.find(t=>t.id===id);if(!task||task.completed)return;task.completed=true;saveTasks();renderTasks();showMotivation("🎉 AMAZING! Challenge completed! 🔥");createConfetti()}
+function incompleteTask(id){const task=tasks.find(t=>t.id===id);if(!task)return;task.completed=false;saveTasks();renderTasks();showMotivation("😔 Don't give up! Tomorrow is another chance. 💪")}
+function deleteTask(id){tasks=tasks.filter(task=>task.id!==id);saveTasks();renderTasks();showMotivation("🗑 Task removed")}
+function updateProgress(){const total=tasks.length,completed=tasks.filter(t=>t.completed).length,remaining=total-completed,percentage=total?Math.round(completed/total*100):0;document.getElementById("percentage").textContent=percentage+"%";document.getElementById("progressFill").style.width=percentage+"%";document.getElementById("remaining").textContent=remaining+(remaining===1?" task remaining":" tasks remaining");document.getElementById("completed").textContent=completed+" completed";if(total>0&&completed===total)setTimeout(()=>{showMotivation("🏆 LEGEND! All challenges completed! 🔥");createConfetti()},300)}
+function showMotivation(message){const popup=document.getElementById("motivation");popup.textContent=message;popup.classList.add("show");setTimeout(()=>popup.classList.remove("show"),2500)}
+function createConfetti(){const emojis=["🎉","🔥","⭐","💪","🏆","✨"];for(let i=0;i<70;i++){const piece=document.createElement("div");piece.className="confetti";piece.textContent=emojis[Math.floor(Math.random()*emojis.length)];piece.style.left=Math.random()*100+"vw";piece.style.fontSize=Math.random()*10+12+"px";piece.style.animationDuration=Math.random()*1.5+1.5+"s";document.body.appendChild(piece);setTimeout(()=>piece.remove(),3500)}}
+function escapeHTML(text){const div=document.createElement("div");div.textContent=text;return div.innerHTML}
+input.addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});renderTasks();
+</script>
+</body>
+</html>
